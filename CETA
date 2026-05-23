@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sistema de Gestión Estudiantil | Registro Completo</title>
+    <!-- Font Awesome 6 (gratis) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4fa 0%, #d9e3ed 100%);
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #1e3c72, #2b4c7c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-agregar {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn-agregar:hover {
+            background: #0f2b4f;
+            transform: scale(1.02);
+        }
+
+        /* Tarjeta resumen */
+        .stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            flex: 1;
+            min-width: 140px;
+            padding: 1rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e3c72;
+        }
+
+        /* Tabla responsiva */
+        .table-wrapper {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 0.9rem 0.6rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #1e293b;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        .badge {
+            background: #e2e8f0;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .nota-badge {
+            background: #cbd5e1;
+            font-weight: bold;
+            text-align: center;
+            min-width: 45px;
+            display: inline-block;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0.3rem 0.5rem;
+            border-radius: 0.5rem;
+            transition: 0.1s;
+        }
+
+        .btn-editar { color: #3b82f6; }
+        .btn-editar:hover { background: #eff6ff; }
+        .btn-eliminar { color: #ef4444; }
+        .btn-eliminar:hover { background: #fee2e2; }
+        .btn-ver { color: #10b981; }
+        .btn-ver:hover { background: #e0f2fe; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(3px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-bottom: 2px solid #eef2ff;
+            padding-bottom: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.3rem;
+            font-size: 0.8rem;
+            color: #334155;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .btn-guardar {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 0.7rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Detalle estudiante */
+        .detalle-info p {
+            margin: 0.5rem 0;
+            border-left: 4px solid #1e3c72;
+            padding-left: 1rem;
+        }
+
+        .subseccion {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+            th, td {
+                font-size: 0.75rem;
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-graduation-cap"></i> Gestión Académica</h1>
+        <button class="btn-agregar" id="abrirModalBtn"><i class="fas fa-user-plus"></i> Nuevo Estudiante</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card"><div class="stat-number" id="totalEstudiantes">0</div><div>Estudiantes</div></div>
+        <div class="stat-card"><div class="stat-number" id="promedioGeneral">-</div><div>Promedio General</div></div>
+        <div class="stat-card"><div class="stat-number" id="asistenciaProm">-</div><div>Asistencia Promedio (%)</div></div>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="tablaEstudiantes">
+            <thead>
+                <tr>
+                    <th>Nombre</th><th>Documento</th><th>Año</th><th>Materias</th><th>Nota Prom.</th><th>Asistencia</th><th>Observaciones</th><th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyEstudiantes">
+                <tr><td colspan="8" style="text-align:center">Cargando datos...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL para agregar/editar -->
+<div id="modalForm" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span id="modalTitle"><i class="fas fa-user-edit"></i> Estudiante</span>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <form id="studentForm">
+            <input type="hidden" id="estudianteId" value="">
+            <div class="form-grid">
+                <div><label>Nombre completo *</label><input type="text" id="nombre" required></div>
+                <div><label>Documento (ID) *</label><input type="text" id="documento" required></div>
+                <div><label>Año / Curso</label><select id="anio"><option value="1° Año">1° Año</option><option value="2° Año">2° Año</option><option value="3° Año">3° Año</option><option value="4° Año">4° Año</option><option value="5° Año">5° Año</option></select></div>
+                <div><label>Asistencia (%)</label><input type="number" id="asistencia" min="0" max="100" step="1" value="100"></div>
+                <div class="full-width"><label>Materias y Notas (separar por comas: Matemáticas 8.5, Física 7.0)</label><textarea id="materiasNotas" rows="2" placeholder="Ej: Matemáticas 8.5, Lengua 9.0, Historia 7.5"></textarea></div>
+                <div class="full-width"><label>Observaciones generales</label><textarea id="observaciones" rows="2" placeholder="Comportamiento, beca, tutorías..."></textarea></div>
+            </div>
+            <button type="submit" class="btn-guardar"><i class="fas fa-save"></i> Guardar Estudiante</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL para ver detalles completos -->
+<div id="modalDetalle" class="modal">
+    <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+            <span><i class="fas fa-id-card"></i> Ficha Completa</span>
+            <button class="close-modal" id="closeDetalleBtn">&times;</button>
+        </div>
+        <div id="detalleContenido"></div>
+    </div>
+</div>
+
+<script>
+    // ---------- DATA MODEL ----------
+    let estudiantes = [];
+
+    // Cargar datos de localStorage o inicializar demo
+    function cargarDatosIniciales() {
+        const guardados = localStorage.getItem('sistema_estudiantes_v1');
+        if (guardados) {
+            estudiantes = JSON.parse(guardados);
+        } else {
+            // Datos demo para mostrar funcionalidad
+            estudiantes = [
+                {
+                    id: Date.now() + 1,
+                    nombre: "María González",
+                    documento: "12345678A",
+                    anio: "3° Año",
+                    asistencia: 92,
+                    materiasLista: [{nombre:"Matemáticas", nota:8.5},{nombre:"Lengua", nota:9.0},{nombre:"Historia", nota:7.5}],
+                    observaciones: "Excelente participación, beca deportiva."
+                },
+                {
+                    id: Date.now() + 2,
+                    nombre: "Carlos Pérez",
+                    documento: "87654321B",
+                    anio: "2° Año",
+                    asistencia: 78,
+                    materiasLista: [{nombre:"Matemáticas", nota:6.0},{nombre:"Ciencias", nota:6.5},{nombre:"Inglés", nota:7.0}],
+                    observaciones: "Requiere refuerzo en matemática."
+                }
+            ];
+            guardarEnLocalStorage();
+        }
+        renderizarTabla();
+        actualizarEstadisticas();
+    }
+
+    function guardarEnLocalStorage() {
+        localStorage.setItem('sistema_estudiantes_v1', JSON.stringify(estudiantes));
+    }
+
+    // Convierte texto "Materias 7.5, otra 8" a array de objetos
+    function parseMateriasNotas(texto) {
+        if (!texto.trim()) return [];
+        const partes = texto.split(',');
+        const materias = [];
+        for (let parte of partes) {
+            parte = parte.trim();
+            // buscar ultimo espacio para separar nombre y nota
+            let ultimoEspacio = parte.lastIndexOf(' ');
+            if (ultimoEspacio === -1) continue;
+            let nombreMateria = parte.substring(0, ultimoEspacio).trim();
+            let notaStr = parte.substring(ultimoEspacio + 1).trim();
+            let nota = parseFloat(notaStr);
+            if (isNaN(nota)) nota = 0;
+            if (nombreMateria !== "") {
+                materias.push({ nombre: nombreMateria, nota: Math.min(10, Math.max(0, nota)) });
+            }
+        }
+        return materias;
+    }
+
+    // Obtener promedio de materias
+    function promedioMaterias(materiasArray) {
+        if (!materiasArray.length) return 0;
+        let suma = materiasArray.reduce((acc, m) => acc + m.nota, 0);
+        return (suma / materiasArray.length);
+    }
+
+    // Formatear materias para tabla (resumen)
+    function resumenMateriasHtml(materiasArray) {
+        if (!materiasArray.length) return '<span class="badge">Sin materias</span>';
+        let nombres = materiasArray.map(m => m.nombre).slice(0,2);
+        let resto = materiasArray.length > 2 ? ` +${materiasArray.length-2}` : '';
+        return `<span class="badge">${nombres.join(', ')}${resto}</span>`;
+    }
+
+    // Renderizar tabla principal
+    function renderizarTabla() {
+        const tbody = document.getElementById('tbodyEstudiantes');
+        if (!estudiantes.length) {
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center">No hay estudiantes registrados. ¡Agrega uno!</td></tr>';
+            return;
+        }
+        let html = '';
+        estudiantes.forEach(est => {
+            const promedio = promedioMaterias(est.materiasLista).toFixed(1);
+            const asistenciaMostrar = est.asistencia !== undefined ? est.asistencia + '%' : '—';
+            const observacionCorta = est.observaciones ? (est.observaciones.length > 30 ? est.observaciones.substring(0,27)+'...' : est.observaciones) : '—';
+            html += `<tr>
+                <td><strong>${escapeHtml(est.nombre)}</strong></td>
+                <td>${escapeHtml(est.documento)}</td>
+                <td>${escapeHtml(est.anio)}</td>
+                <td>${resumenMateriasHtml(est.materiasLista)}</td>
+                <td><span class="nota-badge" style="background:#e0f2fe; padding:0.2rem 0.5rem; border-radius:1rem">${promedio}</span></td>
+                <td>${asistenciaMostrar}</td>
+                <td><span class="badge">${escapeHtml(observacionCorta)}</span></td>
+                <td class="acciones">
+                    <button class="btn-icon btn-ver" data-id="${est.id}" title="Ver detalles"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon btn-editar" data-id="${est.id}" title="Editar"><i class="fas fa-edit"></i></button>
+                    <button class="btn-icon btn-eliminar" data-id="${est.id}" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
+                </td>
+            </tr>`;
+        });
+        tbody.innerHTML = html;
+
+        // Eventos botones dinamicos
+        document.querySelectorAll('.btn-ver').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                verDetalleEstudiante(id);
+            });
+        });
+        document.querySelectorAll('.btn-editar').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                editarEstudiante(id);
+            });
+        });
+        document.querySelectorAll('.btn-eliminar').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.dataset.id);
+                if (confirm('¿Eliminar este estudiante permanentemente?')) {
+                    eliminarEstudiante(id);
+                }
+            });
+        });
+    }
+
+    // Estadisticas
+    function actualizarEstadisticas() {
+        const total = estudiantes.length;
+        document.getElementById('totalEstudiantes').innerText = total;
+        if (total === 0) {
+            document.getElementById('promedioGeneral').innerText = '-';
+            document.getElementById('asistenciaProm').innerText = '-';
+            return;
+        }
+        let sumaPromedios = 0;
+        let sumaAsistencias = 0;
+        let countAsis = 0;
+        estudiantes.forEach(est => {
+            let prom = promedioMaterias(est.materiasLista);
+            sumaPromedios += prom;
+            if (est.asistencia !== undefined && est.asistencia !== null) {
+                sumaAsistencias += est.asistencia;
+                countAsis++;
+            }
+        });
+        let promedioGral = (sumaPromedios / total).toFixed(1);
+        let promAsistencia = countAsis > 0 ? (sumaAsistencias / countAsis).toFixed(1) : 0;
+        document.getElementById('promedioGeneral').innerText = promedioGral;
+        document.getElementById('asistenciaProm').innerText = promAsistencia + '%';
+    }
+
+    // Helper escape
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // Guardar (crear o actualizar)
+    function guardarEstudiante(event) {
+        event.preventDefault();
+        const id = document.getElementById('estudianteId').value;
+        const nombre = document.getElementById('nombre').value.trim();
+        const documento = document.getElementById('documento').value.trim();
+        const anio = document.getElementById('anio').value;
+        const asistencia = parseInt(document.getElementById('asistencia').value);
+        const materiasTexto = document.getElementById('materiasNotas').value;
+        const observaciones = document.getElementById('observaciones').value.trim();
+
+        if (!nombre || !documento) {
+            alert("Nombre y documento son obligatorios");
+            return;
+        }
+
+        const materiasLista = parseMateriasNotas(materiasTexto);
+        const nuevoEstudiante = {
+            id: id ? parseInt(id) : Date.now(),
+            nombre,
+            documento,
+            anio,
+            asistencia: isNaN(asistencia) ? 100 : asistencia,
+            materiasLista,
+            observaciones
+        };
+
+        if (id) {
+            // Editar
+            const index = estudiantes.findIndex(e => e.id === parseInt(id));
+            if (index !== -1) estudiantes[index] = nuevoEstudiante;
+        } else {
+            // Nuevo
+            estudiantes.push(nuevoEstudiante);
+        }
+        guardarEnLocalStorage();
+        renderizarTabla();
+        actualizarEstadisticas();
+        cerrarModalForm();
+        limpiarFormulario();
+    }
+
+    function editarEstudiante(id) {
+        const estudiante = estudiantes.find(e => e.id === id);
+        if (!estudiante) return;
+        document.getElementById('estudianteId').value = estudiante.id;
+        document.getElementById('nombre').value = estudiante.nombre;
+        document.getElementById('documento').value = estudiante.documento;
+        document.getElementById('anio').value = estudiante.anio;
+        document.getElementById('asistencia').value = estudiante.asistencia;
+        // convertir materiasLista a texto
+        let materiasStr = estudiante.materiasLista.map(m => `${m.nombre} ${m.nota}`).join(', ');
+        document.getElementById('materiasNotas').value = materiasStr;
+        document.getElementById('observaciones').value = estudiante.observaciones || '';
+        document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit"></i
